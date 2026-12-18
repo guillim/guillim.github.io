@@ -114,6 +114,12 @@
   picture: "https://guillim.github.io/assets/img/fyrestore-logo.svg"
   active: true
 
+- title: "Projet Obélisque"
+  description: "A small 3D open-world game for your phone: walk or drive around the Place de la Concorde in Paris. Play in landscape, nothing to install."
+  url: "/products/obelisque/"
+  picture: "/assets/img/obelisque-logo.svg"
+  active: true
+
 - title: "Hubspot MCP server"
   description: "Search, create anyting in Hubspot directly in ChatGPT, Claude or Cursor"
   url: "https://apify.com/anchor/hubspot-apify-mcp-server"
