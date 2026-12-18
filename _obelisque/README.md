@@ -20,7 +20,7 @@ Do not edit `products/obelisque/index.html` by hand: change the game in its sour
 ## Rules (do not change them without Guillim's agreement)
 
 1. **Persistence.** Everything the game needs is copied into this repository. No git submodule, no iframe, no redirect, and no resource loaded from the source repository, its pages or any other host.
-2. **No slowdown.** The game file is heavy (about 3.6 MB, 2 MB gzipped). It is downloaded only when someone opens the card's link. No other page may load it, not even in advance: no `prefetch`, `preload`, `prerender`, speculation rules, iframe, script or service worker. The card stays a plain link (`target="_blank"`).
+2. **No slowdown.** The game file is heavy (about 2.4 MB, 1.4 MB gzipped). It is downloaded only when someone opens the card's link. No other page may load it, not even in advance: no `prefetch`, `preload`, `prerender`, speculation rules, iframe, script or service worker. The card stays a plain link (`target="_blank"`).
 3. **Manual updates only.** No CI, no GitHub Actions workflow, no cron, no hook, no bot. Every refresh is done by a person (or an agent they asked), following the procedure below, through a pull request that Guillim merges himself. `check.mjs` is run by hand too.
 
 ## Version in place
@@ -28,11 +28,11 @@ Do not edit `products/obelisque/index.html` by hand: change the game in its sour
 | | |
 |---|---|
 | Source | <https://github.com/guillim/projet-obelisque>, branch `main` |
-| Commit | `48054dcd7c0f5c9393f14bcb57cfe414dce67f35` (2026-12-18 08:43:42 +0100, "Merge pull request #1 from guillim/claude/quirky-hypatia-8rjhja") |
+| Commit | `95359a31a23d82b35a87f34a3526adf7a73bb238` (2026-12-18 14:22:15 +0000, "T33e : relecture, fermetures lisibles à la taille réelle, lisses de la rue Royale, ouvertures découpées, couronne bornée") |
 | Copied on | 2026-12-18 |
-| Built with | Node v22.23.5, npm 10.9.9 (`npm ci`, then `npx vitest run`: 39 tests passed, then `npm run build`) |
-| `products/obelisque/index.html` | 3,594,833 bytes, sha256 `1edfbd9637245745f47e8ba8bfea670eb5b9786558febc89019bd43895e1cd7a` |
-| `_obelisque/source.tar.gz` | 2,364,061 bytes, sha256 `6eeea1954bec81bcbe6587e4b6d599fd97bb3006608672800a2c7027f7aa938f`, 81 files |
+| Built with | Node v22.23.5, npm 10.9.9 (`npm ci`, then `npx vitest run`: 159 tests passed, then `npm run build`) |
+| `products/obelisque/index.html` | 2,392,171 bytes, sha256 `772a20bb37cfe6aad4905e69dec91c5a2bf9edbe30833af6c91fb88b6898ad6f` |
+| `_obelisque/source.tar.gz` | 2,015,713 bytes, sha256 `9ac003b27fb0acaf7f744a99950c24f637ea798afbc5a9fe357a61ffcf0504fe`, 146 files |
 
 To see which version is live: `curl -s https://guillim.github.io/products/obelisque/ | sha256sum` and compare with the line above.
 
@@ -49,7 +49,7 @@ SITE=/path/to/guillim.github.io
 WORK=$(mktemp -d)
 ```
 
-**1. Get the source and note its commit.** The repository is about 1.3 GB with its history: clone without blobs.
+**1. Get the source and note its commit.** The repository is about 1.5 GB with its history: clone without blobs.
 
 ```bash
 git clone --filter=blob:none https://github.com/guillim/projet-obelisque.git "$WORK/src"
@@ -84,7 +84,7 @@ cp "$WORK/src/client/dist/index.html" products/obelisque/index.html
 cmp products/obelisque/index.html "$WORK/src/client/dist/index.html" && echo identical
 ```
 
-**5. Make the source archive at the same commit**, without `qa/` (test captures, about 60 MB) and `client/dist-cdn/` (another build). If it is over 20 MB, ask Guillim before committing it.
+**5. Make the source archive at the same commit**, without `qa/` (test captures, about 100 MB) and `client/dist-cdn/` (another build). If it is over 20 MB, ask Guillim before committing it.
 
 ```bash
 git -C "$WORK/src" archive --format=tar --prefix=projet-obelisque/ "$SHA" -- . ':(exclude)qa' ':(exclude)client/dist-cdn' | gzip -n -9 > _obelisque/source.tar.gz
@@ -159,6 +159,8 @@ One line per refresh, newest last.
 | Date | Source commit | `index.html` sha256 | Size | Archive sha256 | Note |
 |---|---|---|---|---|---|
 | 2026-12-18 | `48054dcd7c0f5c9393f14bcb57cfe414dce67f35` | `1edfbd9637245745f47e8ba8bfea670eb5b9786558febc89019bd43895e1cd7a` | 3,594,833 B | `6eeea1954bec81bcbe6587e4b6d599fd97bb3006608672800a2c7027f7aa938f` | First copy, solo mode. |
+| 2026-12-18 | `140356c8493d7f1c70aa928ac4a22ad95c03b0d6` | `7c7cd0039ad1dbc51dfe74f210b0065e3b21d7c46ab24b6cbaea036ac205a3a5` | 2,369,764 B | `caee4d49b377fb2a77f523cfc9d3839f6678f160af9f45381365e6e3c1ab5ca9` | Night session 17–18 Dec: real-size square, new characters and actions, concert, crêpe truck, balloons; lighter page. |
+| 2026-12-18 | `95359a31a23d82b35a87f34a3526adf7a73bb238` | `772a20bb37cfe6aad4905e69dec91c5a2bf9edbe30833af6c91fb88b6898ad6f` | 2,392,171 B | `9ac003b27fb0acaf7f744a99950c24f637ea798afbc5a9fe357a61ffcf0504fe` | Streets closed by visible obstacles, hug at real distance, lighter far people, minimap. |
 
 ## Credits and licences (from the source README)
 
@@ -167,4 +169,4 @@ The code of the game and its textures, clothes, hair, cars and scenery, all gene
 - **Characters**: base mesh, morph targets, skeleton and weights from MakeHuman / MPFB2 (makehumancommunity), CC0. Textures, clothes and hair are generated by the code of the source repository.
 - **Animations**: clips from Quaternius' "Universal Animation Library" 1 and 2, CC0, retargeted offline to the game's 22-bone skeleton. The original files are neither versioned nor bundled.
 - **Map of the square**: © OpenStreetMap contributors, data under the ODbL licence (<https://www.openstreetmap.org/copyright>): dimensions and positions of the central island, fountains, pavilions, balustrades, rostral columns, lamp posts, traffic lights, trees, façades, quay and bridge. Extracted by `tools/map/extract.py`; the derived files `shared/map-data.ts` and `tools/map/concorde.json` (inside the archive) remain under the ODbL. The game's start screen shows the credit too.
-- **Inside the archive only**: `tools/map/data-details/` also holds positions derived from OpenStreetMap (ODbL, same credit) and from Paris open data (Ville de Paris, opendata.paris.fr, Licence Ouverte v2: street furniture, lighting and traffic signals).
+- **Roads and street furniture** (built into the game): pedestrian crossings, traffic islands and the positions of lighting, traffic signals and bollards from Paris open data (Ville de Paris, opendata.paris.fr, Licence Ouverte v2); dropped kerbs, litter bins, bike racks, metro entrances and cameras from OpenStreetMap (ODbL, same credit). Extracted by `tools/map/marks.py` and `tools/map/furniture.py` into `shared/marks-data.ts` and `shared/furniture-data.ts`; `tools/map/data-details/` (inside the archive) holds the derived positions. The game's start screen credits Ville de Paris (Licence Ouverte) too.
