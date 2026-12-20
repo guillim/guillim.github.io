@@ -28,15 +28,15 @@ Do not edit `products/obelisque/index.html` by hand: change the game in its sour
 | | |
 |---|---|
 | Source | <https://github.com/guillim/projet-obelisque>, branch `main` |
-| Commit | `95359a31a23d82b35a87f34a3526adf7a73bb238` (2026-12-18 14:22:15 +0000, "T33e : relecture, fermetures lisibles à la taille réelle, lisses de la rue Royale, ouvertures découpées, couronne bornée") |
-| Copied on | 2026-12-18 |
-| Built with | Node v22.23.5, npm 10.9.9 (`npm ci`, then `npx vitest run`: 159 tests passed, then `npm run build`) |
-| `products/obelisque/index.html` | 2,392,171 bytes, sha256 `772a20bb37cfe6aad4905e69dec91c5a2bf9edbe30833af6c91fb88b6898ad6f` |
-| `_obelisque/source.tar.gz` | 2,015,713 bytes, sha256 `9ac003b27fb0acaf7f744a99950c24f637ea798afbc5a9fe357a61ffcf0504fe`, 146 files |
+| Commit | `06cdfcd84ce36683592e23075130b9a039b433bd` (2026-12-20 11:51:14 +0000, "Fusion du lot 20 déc. : T41, T53, T45, T47, T49 archivées, B105 fusionné") |
+| Copied on | 2026-12-20 |
+| Built with | Node v22.23.5, npm 10.9.9 (`npm ci`, then `npx vitest run`: 180 tests passed, then `npm run build`) |
+| `products/obelisque/index.html` | 2,477,229 bytes, sha256 `864bf1e19d796b6dc30d2d0f444c8f2451426ad973d42fe8bd59adce722ef02c` |
+| `_obelisque/source.tar.gz` | 2,215,037 bytes, sha256 `139bae1b716e13bfe0a7a90b4fd1ccf80268624cd6bb248093f5be5d88699d1b`, 162 files |
 
 To see which version is live: `curl -s https://guillim.github.io/products/obelisque/ | sha256sum` and compare with the line above.
 
-What to expect when playing: there is no game server on this site, so the game tries `wss://guillim.github.io/ws` twice, then stays in solo mode (the indicator at the top right says "solo"). The two failed WebSocket attempts in the browser console are expected; there is no other error and no request to another domain.
+What to expect when playing: there is no game server on this site, so the game is played solo: the JOUER button starts at once without any connection (SE CONNECTER would try `wss://guillim.github.io/ws`, fail and fall back to solo with a message). Since T53 there is no "solo" indicator at the top right; the network state ("solo") is in the settings panel. No WebSocket attempt is made with JOUER, and there is no console error and no request to another domain.
 
 ## Manual refresh, command by command
 
@@ -118,7 +118,7 @@ cd "$WORK/rebuild/projet-obelisque/client" && npx playwright install chromium
 node "$SITE/_obelisque/check.mjs" --site "$SITE/_site" --baseline "$WORK/site-master" --shots "$WORK/shots"
 ```
 
-It must end with `all checks passed`. It checks that `/`, `/about` and the first article linked from the home page request nothing under `/products/obelisque/` (in the browser and on the server side), that `/about` differs from `master` by the card icon at most, and that a tap on the card opens the game, which starts, shows "solo", lets the player get into a car, drive, get out and walk, with no request to another domain and no console error other than the two WebSocket attempts. Look at the three screenshots in `$WORK/shots`.
+It must end with `all checks passed`. It checks that `/`, `/about` and the first article linked from the home page request nothing under `/products/obelisque/` (in the browser and on the server side), that `/about` differs from `master` by the card icon at most, and that a tap on the card opens the game, which starts, is solo, lets the player get into a car, drive, get out and walk, with no request to another domain and no WebSocket attempt and no console error. Look at the three screenshots in `$WORK/shots`.
 
 **9. Record the version and open the pull request.** Update "Version in place" above, add one line to "History" below, then:
 
@@ -161,6 +161,7 @@ One line per refresh, newest last.
 | 2026-12-18 | `48054dcd7c0f5c9393f14bcb57cfe414dce67f35` | `1edfbd9637245745f47e8ba8bfea670eb5b9786558febc89019bd43895e1cd7a` | 3,594,833 B | `6eeea1954bec81bcbe6587e4b6d599fd97bb3006608672800a2c7027f7aa938f` | First copy, solo mode. |
 | 2026-12-18 | `140356c8493d7f1c70aa928ac4a22ad95c03b0d6` | `7c7cd0039ad1dbc51dfe74f210b0065e3b21d7c46ab24b6cbaea036ac205a3a5` | 2,369,764 B | `caee4d49b377fb2a77f523cfc9d3839f6678f160af9f45381365e6e3c1ab5ca9` | Night session 17–18 Dec: real-size square, new characters and actions, concert, crêpe truck, balloons; lighter page. |
 | 2026-12-18 | `95359a31a23d82b35a87f34a3526adf7a73bb238` | `772a20bb37cfe6aad4905e69dec91c5a2bf9edbe30833af6c91fb88b6898ad6f` | 2,392,171 B | `9ac003b27fb0acaf7f744a99950c24f637ea798afbc5a9fe357a61ffcf0504fe` | Streets closed by visible obstacles, hug at real distance, lighter far people, minimap. |
+| 2026-12-20 | `06cdfcd84ce36683592e23075130b9a039b433bd` | `864bf1e19d796b6dc30d2d0f444c8f2451426ad973d42fe8bd59adce722ef02c` | 2,477,229 B | `139bae1b716e13bfe0a7a90b4fd1ccf80268624cd6bb248093f5be5d88699d1b` | Batch of 20 Dec (T36–T41, T53 and others): summer light, far city, density, settings panel; `check.mjs` updated (JOUER opens no WebSocket). |
 
 ## Credits and licences (from the source README)
 
