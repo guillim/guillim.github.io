@@ -9,9 +9,9 @@
 // 1. Network: /, /about and the first article linked from / must not request anything under /products/obelisque/
 //    (no prefetch, preload, prerender, iframe or script). With --baseline (a build of master), /about may
 //    differ from the baseline by the card icon only.
-// 2. Game: on an emulated iPhone in landscape, a tap on the card opens the game; the game starts, shows
-//    "solo", the player walks, gets into a car and drives. Only same-origin requests; the console shows
-//    only the two failed WebSocket attempts (there is no game server on this site).
+// 2. Game: on an emulated iPhone in landscape, a tap on the card opens the game; the game starts, is solo
+//    (state "solo" in the settings panel), the player walks, gets into a car and drives. Only same-origin
+//    requests, no WebSocket attempt (JOUER does not connect) and no console error.
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -115,10 +115,10 @@ async function gameChecks(base) {
   await game.waitForSelector('#go', { state: 'visible', timeout: 60000 });
   await game.tap('#go');
   check(await waitFor(game, () => getComputedStyle(document.getElementById('start')).display === 'none', 15000), 'the game starts after a tap on the start button');
-  await game.waitForTimeout(6000);   // two WebSocket attempts, 1.5 s apart, then solo for good
-  check((await game.textContent('#netState')) === 'solo', `the indicator shows "${await game.textContent('#netState')}"`);
-  check(sockets.length === 2 && sockets.every(u => new URL(u.replace(/^ws/, 'http')).host === new URL(base).host),
-    `two WebSocket attempts, same host only: ${JSON.stringify(sockets)}`);
+  await game.waitForTimeout(6000);   // JOUER starts solo: no connection attempt
+  check((await game.textContent('#netState')) === 'solo', `the network state reads "${await game.textContent('#netState')}"`);
+  check(sockets.length === 0,
+    `no WebSocket attempt: ${JSON.stringify(sockets)}`);
   if (shots) await game.screenshot({ path: path.join(shots, 'obelisque-1-foot.png') });
 
   const vp = game.viewportSize(), cdp = await ctx.newCDPSession(game);
@@ -144,8 +144,7 @@ async function gameChecks(base) {
   if (shots) await game.screenshot({ path: path.join(shots, 'obelisque-3-walk.png') });
   const foreign = all.filter(r => r.pg !== about && /^(https?|wss?):/.test(r.u) && new URL(r.u.replace(/^ws/, 'http')).host !== new URL(base).host).map(r => r.u);
   check(foreign.length === 0, `no request to another domain ${foreign.length ? JSON.stringify(foreign.slice(0, 5)) : ''}`);
-  const other = errors.filter(e => !/WebSocket connection to '.*\/ws' failed/.test(e));
-  check(errors.length - other.length === 2 && other.length === 0, `console errors: ${errors.length - other.length} WebSocket, others ${JSON.stringify(other)}`);
+  check(errors.length === 0, `console errors: ${JSON.stringify(errors)}`);
   await ctx.close();
 }
 
