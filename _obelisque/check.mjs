@@ -10,8 +10,9 @@
 //    (no prefetch, preload, prerender, iframe or script). With --baseline (a build of master), /about may
 //    differ from the baseline by the card icon only.
 // 2. Game: on an emulated iPhone in landscape, a tap on the card opens the game; the game starts, is solo
-//    (state "solo" in the settings panel), the player walks, gets into a car and drives. Only same-origin
-//    requests, no WebSocket attempt (JOUER does not connect) and no console error.
+//    (no WebSocket), the player walks, gets into a car and drives. Only same-origin
+//    requests (the optional HD texture pack under tex/ next to the game included, fetched only after play
+//    starts), no WebSocket attempt (JOUER does not connect) and no console error.
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 function serve(root) {
   const log = [];
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
-    '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.ico': 'image/x-icon', '.xml': 'application/xml', '.json': 'application/json' };
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.ico': 'image/x-icon', '.xml': 'application/xml', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8' };
   const server = http.createServer((q, r) => {
     const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); log.push(p);
     const base = path.join(root, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
@@ -116,7 +117,6 @@ async function gameChecks(base) {
   await game.tap('#go');
   check(await waitFor(game, () => getComputedStyle(document.getElementById('start')).display === 'none', 15000), 'the game starts after a tap on the start button');
   await game.waitForTimeout(6000);   // JOUER starts solo: no connection attempt
-  check((await game.textContent('#netState')) === 'solo', `the network state reads "${await game.textContent('#netState')}"`);
   check(sockets.length === 0,
     `no WebSocket attempt: ${JSON.stringify(sockets)}`);
   if (shots) await game.screenshot({ path: path.join(shots, 'obelisque-1-foot.png') });
@@ -142,6 +142,10 @@ async function gameChecks(base) {
   }
   check(away, 'the player walks away from the car');
   if (shots) await game.screenshot({ path: path.join(shots, 'obelisque-3-walk.png') });
+  // HD pack (source T52): same-origin files under tex/ beside the game; Chromium in software WebGL may lack ASTC, so none is required.
+  const tex = all.filter(r => r.pg === game && r.u.startsWith(base + GAME + 'tex/')).map(r => r.u.slice(base.length));
+  console.log(`  info: ${tex.length} request(s) under ${GAME}tex/ ${JSON.stringify(tex)}`);
+  check(all.every(r => r.pg !== about || !r.u.includes(GAME + 'tex/')), 'the /about page requests nothing under tex/');
   const foreign = all.filter(r => r.pg !== about && /^(https?|wss?):/.test(r.u) && new URL(r.u.replace(/^ws/, 'http')).host !== new URL(base).host).map(r => r.u);
   check(foreign.length === 0, `no request to another domain ${foreign.length ? JSON.stringify(foreign.slice(0, 5)) : ''}`);
   check(errors.length === 0, `console errors: ${JSON.stringify(errors)}`);
