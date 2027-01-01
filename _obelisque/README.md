@@ -2,7 +2,7 @@
 
 Projet Obélisque is a small 3D open-world browser game for phones (landscape, touch controls): walk or drive around the Place de la Concorde in Paris. It is developed in its own repository, [guillim/projet-obelisque](https://github.com/guillim/projet-obelisque). This site hosts a **copy of its solo mode**, at <https://guillim.github.io/products/obelisque/>, which used to be reached from a card on <https://guillim.github.io/about>.
 
-**Since 23 December 2026 the card on `/about` opens <https://guillim.github.io/projet-obelisque/>**, the page that the source repository publishes by itself at each push to its `main`. The copy described here stays at its address, but no page of this site links to it any more and it is not refreshed automatically. `check.mjs` still expects the card to open the copy: adapt it before the next manual refresh.
+**The copy was removed on 1 January 2027: `/products/obelisque/` no longer exists. Do not refresh or recreate it.** It was outdated and duplicated <https://guillim.github.io/projet-obelisque/>, the page that the source repository publishes by itself at each push to its `main`, and that the card on `/about` opens. Everything below describes the copy as it was and is kept for the record, with the source archive.
 
 The copy is self-sufficient: it keeps working if the source repository is archived, made private or deleted.
 
